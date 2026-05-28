@@ -1,0 +1,66 @@
+-- ============================================================
+-- query.txt
+-- SQL answers for Question B
+-- ============================================================
+
+
+-- ── Question a ────────────────────────────────────────────────
+-- Update employee with employee_no 1002 job to job_id 4,
+-- effective 2020-01-01.
+-- (employee_id for employee_no 1002 is 3)
+
+INSERT INTO employee_job_table (employee_id, job_id, effective_date)
+VALUES (
+    (SELECT employee_id FROM employee_profile_table WHERE employee_no = 1002),
+    4,
+    '2020-01-01'
+);
+
+
+-- ── Question b ────────────────────────────────────────────────
+-- List employee name, employee no, effective date, and job title
+-- (all records, including history).
+
+SELECT
+    ep.employee_name,
+    ep.employee_no,
+    ej.effective_date,
+    jp.job_name AS job_title
+FROM employee_profile_table ep
+JOIN employee_job_table     ej ON ep.employee_id = ej.employee_id
+JOIN job_profile_table      jp ON ej.job_id      = jp.job_id
+ORDER BY ep.employee_no, ej.effective_date;
+
+
+-- ── Question c ────────────────────────────────────────────────
+-- List employee name, employee no, and their LATEST job title only.
+
+SELECT
+    ep.employee_name,
+    ep.employee_no,
+    jp.job_name AS latest_job_title
+FROM employee_profile_table ep
+JOIN employee_job_table ej
+    ON  ep.employee_id   = ej.employee_id
+    AND ej.effective_date = (
+            -- subquery: get the most recent effective_date for this employee
+            SELECT MAX(ej2.effective_date)
+            FROM   employee_job_table ej2
+            WHERE  ej2.employee_id = ep.employee_id
+        )
+JOIN job_profile_table jp ON ej.job_id = jp.job_id
+ORDER BY ep.employee_no;
+
+
+-- ── Question d ────────────────────────────────────────────────
+-- Delete all job records for employee_no 1000
+-- where effective_date is 2020-01-01.
+-- (employee_id for employee_no 1000 is 1)
+
+DELETE FROM employee_job_table
+WHERE employee_id = (
+          SELECT employee_id
+          FROM   employee_profile_table
+          WHERE  employee_no = 1000
+      )
+  AND effective_date = '2020-01-01';
